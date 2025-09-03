@@ -4,12 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart'; // قد تحتاج لهذا إذا كنت تستخدمه داخل الويدجت
 
-// يمكنك تعريف كلاس للألوان هنا ليكون مشتركاً
 class AppColors {
   static const Color backgroundColor = Color(0xFF121212);
   static const Color primaryTextColor = Colors.white;
   static const Color secondaryTextColor = Colors.white70;
   static const Color accentColor = Color(0xFFF0B90B);
+  static const Color cardColor = Color(0xFF1A2135);
+
 }
 
 // =============================================================

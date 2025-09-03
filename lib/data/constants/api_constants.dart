@@ -31,4 +31,9 @@ class ApiConstants {
   static const String myOffer = "$baseUrl/company/offers";
   static const String deleteOfferBase = "$baseUrl/company/offers";
 
+
+
+  static const String companyOrders = "$baseUrl/company/orders"; // <--- جديد
+
+
 }

@@ -2,7 +2,9 @@ import 'package:get/get.dart';
 import '../data/services/api_service .dart';
 
 import '../features/AddServiceProvider/service_providers_controller.dart';
+import '../features/Orders/orders_controller.dart';
 import '../features/home/presentation/controllers/home_controller.dart';
+import '../features/notifications/controllers/notification_controller.dart';
 import '../features/offers/creation/CreateOfferController.dart';
 import '../features/offers/myoffer/my_offers_controller.dart';
 import '../features/plans/presentation/controllers/create_plan_controller.dart';
@@ -16,18 +18,33 @@ class InitialBinding extends Bindings {
     // Core Services
     Get.put<ApiService>(ApiService(), permanent: true);
 
+    Get.put<AuthController>(
+      AuthController(Get.find<ApiService>()),
+      permanent: true,
+    );
 
-    Get.put<AuthController>(AuthController(Get.find<ApiService>()), permanent: true);
+    Get.lazyPut<HomeController>(() => HomeController(), fenix: true);
+    Get.lazyPut<ProfileController>(
+      () => ProfileController(Get.find<ApiService>()),
+      fenix: true,
+    );
+    Get.lazyPut<CreatePlanController>(
+      () => CreatePlanController(Get.find<ApiService>()),
+      fenix: true,
+    );
+    Get.lazyPut<MyPlansController>(
+      () => MyPlansController(Get.find<ApiService>()),
+      fenix: true,
+    );
+    Get.lazyPut(() => ServiceProvidersController(), fenix: true);
+    Get.lazyPut<CreateOfferController>(
+      () => CreateOfferController(Get.find<ApiService>()),
+      fenix: true,
+    );
+    Get.lazyPut<MyOffersController>(() => MyOffersController(Get.find<ApiService>()), fenix: true,);
+    Get.lazyPut<NotificationController>(() => NotificationController(),fenix: true);
+    Get.lazyPut<OrdersController>(() => OrdersController(Get.find<ApiService>()), fenix: true);
 
-    Get.lazyPut<HomeController>(() => HomeController(),fenix: true);
-    Get.lazyPut<ProfileController>(() => ProfileController(Get.find<ApiService>()),fenix: true);
-    Get.lazyPut<CreatePlanController>(() => CreatePlanController(Get.find<ApiService>()),fenix: true);
-    Get.lazyPut<MyPlansController>(() => MyPlansController(Get.find<ApiService>()),fenix: true);
-    Get.lazyPut(() => ServiceProvidersController());
-    Get.lazyPut<CreateOfferController>(() => CreateOfferController(Get.find<ApiService>()),fenix: true);
-    Get.lazyPut<MyOffersController>(() => MyOffersController(Get.find<ApiService>()),fenix: true);
-
-//    company@example.com
 
   }
 }

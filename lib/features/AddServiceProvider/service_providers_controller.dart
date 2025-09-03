@@ -19,8 +19,11 @@ class ServiceProvidersController extends GetxController {
 
   Future<void> fetchServiceProviders() async {
     try {
-      isLoading.value = true;
+      if (providerList.isEmpty) {
+        isLoading.value = true;
+      }
       errorMessage.value = '';
+
       final token = await _storage.read(key: 'authToken');
       if (token == null) throw 'المستخدم غير مسجل';
 
@@ -34,3 +37,4 @@ class ServiceProvidersController extends GetxController {
     }
   }
 }
+

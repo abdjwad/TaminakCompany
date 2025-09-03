@@ -1,7 +1,9 @@
 import 'package:comptaminak/features/AddServiceProvider/AddServiceProviderScreen.dart';
 import 'package:get/get.dart';
 import '../features/AddServiceProvider/service_providers_screen.dart';
+import '../features/Orders/orders_screen.dart';
 import '../features/home/presentation/screens/home_screen.dart';
+import '../features/notifications/views/notification_view.dart';
 import '../features/offers/creation/CreateOfferScreen.dart';
 import '../features/offers/myoffer/my_offers_screen.dart';
 import '../features/plans/presentation/screens/create_plan_screen.dart';
@@ -11,10 +13,8 @@ import '../screens/login_screen.dart';
 import 'app_routes.dart';
 
 class AppPages {
-  // المسار الأولي الذي يبدأ به التطبيق
   static const INITIAL = Routes.LOGIN;
 
-  // قائمة بجميع صفحات التطبيق
   static final routes = [
     GetPage(name: Routes.LOGIN, page: () => const LoginScreen()),
     GetPage(name: Routes.HOME, page: () => const HomeScreen()),
@@ -25,5 +25,9 @@ class AppPages {
     GetPage(name: Routes.ShwoServes, page: () => const ServiceProvidersScreen()),
     GetPage(name: Routes.creatOffer, page: () => const CreateOfferScreen()),
     GetPage(name: Routes.MyOffer, page: () => const MyOffersScreen()),
+    GetPage(name: Routes.Notifaction, page: () => const NotificationView()),
+    GetPage(name: Routes.COMPANY_ORDERS, page: () => const OrdersScreen()),
+
+
   ];
 }

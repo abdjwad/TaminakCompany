@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:comptaminak/data/constants/api_constants.dart';
+import 'package:flutter/foundation.dart' hide Category;
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import '../models/CompanyProfileModel.dart';
 import '../models/CreatePlanRequestModel.dart';
+import '../models/OrderModel.dart';
 import '../models/ServiceProviderModel.dart';
 import '../models/create_offer_request_model.dart';
 import '../models/login_response_model.dart';
@@ -352,7 +355,10 @@ class ApiService {
     required String name,
     required String contactNumber,
     required String location,
-    File? imageFile,
+    required double lat,
+    required double lng,
+    File? imageFile, // للجوال
+    Uint8List? imageBytes, // للويب
   }) async {
     final url = Uri.parse(ApiConstants.addServiceProvider);
 
@@ -360,16 +366,26 @@ class ApiService {
 
     request.headers['Accept'] = 'application/json';
     request.headers['Authorization'] = 'Bearer $token';
-
+    request.fields['lat'] = lat.toString();
+    request.fields['lng'] = lng.toString();
     request.fields['name'] = name;
     request.fields['contact_number'] = contactNumber;
     request.fields['location'] = location;
 
-    if (imageFile != null) {
+    if (imageFile != null) { // إذا كان هناك ملف (من الجوال)
       request.files.add(
         await http.MultipartFile.fromPath(
           'image',
           imageFile.path,
+          contentType: MediaType('image', 'jpeg'), // يمكن تحسينه لاحقاً
+        ),
+      );
+    } else if (imageBytes != null) { // إذا كانت هناك بيانات (من الويب)
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'image',
+          imageBytes,
+          filename: 'image.jpg', // اسم افتراضي للملف
           contentType: MediaType('image', 'jpeg'),
         ),
       );
@@ -461,27 +477,43 @@ class ApiService {
     required String token,
     required CreateOfferRequestModel offerData,
   }) async {
-
     final url = Uri.parse(ApiConstants.creatOffer);
     final request = http.MultipartRequest('POST', url);
 
     request.headers['Accept'] = 'application/json';
     request.headers['Authorization'] = 'Bearer $token';
 
-    // تعبئة الحقول النصية من المودل
     request.fields['plan_id'] = offerData.planId.toString();
     request.fields['percent'] = offerData.percent.toString();
     request.fields['description'] = offerData.description;
 
-    // إضافة ملف الصورة
-    request.files.add(
-      await http.MultipartFile.fromPath(
-        'image',
-        offerData.imageFile.path,
-        contentType: MediaType('image', 'jpeg'),
-      ),
-    );
+    // ========= بداية منطقة الإصلاح =========
 
+    // التحقق من وجود الصورة قبل إضافتها
+    if ((!kIsWeb && offerData.imageFile != null) || (kIsWeb && offerData.imageBytes != null)) {
+
+      http.MultipartFile multipartFile;
+
+      if (kIsWeb) {
+        // **للويب: استخدم fromBytes**
+        multipartFile = http.MultipartFile.fromBytes(
+          'image', // اسم الحقل في الـ API
+          offerData.imageBytes!,
+          // يجب توفير اسم الملف ونوعه (MIME type)
+          filename: offerData.imageName ?? 'image.jpg',
+          contentType: MediaType('image', 'jpeg'), // يمكنك تحسين هذا لاحقًا
+        );
+      } else {
+        // **للموبايل: استخدم fromPath كالعادة**
+        multipartFile = await http.MultipartFile.fromPath(
+          'image',
+          offerData.imageFile!.path,
+          contentType: MediaType('image', 'jpeg'),
+        );
+      }
+
+      request.files.add(multipartFile);
+    }
     print("[ApiService] إنشاء عرض جديد...");
     print("[ApiService] Fields: ${request.fields}");
 
@@ -551,6 +583,31 @@ class ApiService {
     } catch (e) {
       print("[ApiService] Error deleting offer: $e");
       rethrow;
+    }
+  }
+
+
+
+
+
+
+
+  Future<List<OrderModel>> getCompanyOrders(String token) async {
+    final url = Uri.parse(ApiConstants.companyOrders);
+    try {
+      final response = await http.get(
+        url,
+        headers: {'Accept': 'application/json', 'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 20));
+
+      if (response.statusCode == 200) {
+        final List<dynamic> data = jsonDecode(utf8.decode(response.bodyBytes));
+        return data.map((json) => OrderModel.fromJson(json)).toList();
+      } else {
+        throw 'فشل في جلب الطلبات';
+      }
+    } catch (e) {
+      throw e.toString();
     }
   }
 

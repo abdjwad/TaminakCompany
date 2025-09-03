@@ -54,7 +54,6 @@ class PlanModel {
     }
 
     List<FormItem> parsedForm = [];
-    // التحقق إذا كان حقل 'form' موجودًا ومن نوع List
     if (json['form'] != null && json['form'] is List) {
       var formList = json['form'] as List;
       parsedForm = formList.map((i) => FormItem.fromJson(i)).toList();
@@ -64,7 +63,6 @@ class PlanModel {
       id: json['id'] ?? 0,
       title: json['title'] ?? 'بدون عنوان',
       description: json['description'] ?? 'لا يوجد وصف',
-      // التعامل مع السعر بأمان سواء كان int or double
       price: (json['price'] as num?)?.toDouble() ?? 0.0,
       imageUrl: json['image'] ?? 'https://via.placeholder.com/150',
       categories: parsedCategories,

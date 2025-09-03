@@ -9,7 +9,7 @@ import 'my_offers_controller.dart';
 class AppColors {
   static const Color background = Color(0xFF101010);
   static const Color primaryText = Colors.white;
-  static const Color accent = Color(0xFFF0B90B); // ذهبي/أصفر
+  static const Color accent = Color(0xFFF0B90B);
   static const Color cardBackground = Color(0xFF1A1A1A);
 }
 

@@ -16,7 +16,6 @@ class AuthController extends GetxController {
   late TextEditingController emailController;
   late TextEditingController passwordController;
 
-  // تم استبدال isLoading بـ buttonState لتوفير تحكم أفضل بواجهة المستخدم
   final buttonState = ButtonState.idle.obs;
   var isLoggedIn = false.obs;
   var errorMessage = ''.obs;
@@ -27,7 +26,6 @@ class AuthController extends GetxController {
     super.onInit();
     emailController = TextEditingController();
     passwordController = TextEditingController();
-    // يمكنك هنا إضافة وظيفة للتحقق من وجود توكن قديم وتسجيل الدخول تلقائياً
   }
 
   @override
@@ -38,12 +36,10 @@ class AuthController extends GetxController {
   }
 
   Future<void> login() async {
-    // 1. بدء حالة التحميل ومسح الأخطاء السابقة
     buttonState.value = ButtonState.loading;
     errorMessage.value = '';
 
     try {
-      // التحقق من أن الحقول ليست فارغة
       if (emailController.text.trim().isEmpty || passwordController.text.trim().isEmpty) {
         throw 'يرجى إدخال البريد الإلكتروني وكلمة المرور';
       }
@@ -53,41 +49,32 @@ class AuthController extends GetxController {
         passwordController.text.trim(),
       );
 
-      // تخزين التوكن بأمان
       await _storage.write(key: 'authToken', value: response.token);
 
-      // تحديث حالة التطبيق
       user.value = response.user;
       isLoggedIn.value = true;
 
-      // 2. تحديث الواجهة لحالة النجاح
       buttonState.value = ButtonState.success;
 
-      // انتظار قصير لإظهار علامة الصح للمستخدم قبل الانتقال
       await Future.delayed(const Duration(milliseconds: 1200));
 
-      // الانتقال إلى الشاشة الرئيسية
       Get.offAllNamed(Routes.HOME);
 
     } catch (e) {
-      // 3. تحديث الواجهة لحالة الفشل وعرض رسالة الخطأ
-      errorMessage.value = e.toString().replaceAll("Exception: ", ""); // لإزالة كلمة Exception من الرسالة
+      errorMessage.value = e.toString();
       buttonState.value = ButtonState.error;
 
-      // انتظار قصير لإظهار علامة الخطأ ثم إعادة الزر للحالة الطبيعية
       await Future.delayed(const Duration(seconds: 2));
       buttonState.value = ButtonState.idle;
     }
-    // لم نعد بحاجة لكتلة finally هنا لأن كل مسار (try/catch) يدير حالته بنفسه
   }
 
   void logout() async {
-    await _storage.delete(key: 'authToken'); // حذف التوكن
-    user.value = null; // مسح بيانات المستخدم
+    await _storage.delete(key: 'authToken');
     isLoggedIn.value = false;
     emailController.clear();
     passwordController.clear();
-    // إعادة حالة الزر إلى الوضع الطبيعي عند تسجيل الخروج
+
     buttonState.value = ButtonState.idle;
     Get.offAllNamed(Routes.LOGIN);
   }

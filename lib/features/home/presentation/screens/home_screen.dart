@@ -26,6 +26,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     {'title': 'عروضنا الجديدة', 'icon': Icons.new_releases_outlined, 'color': const Color(0xFFEF5350),'route':Routes.creatOffer},
     {'title': 'بوالصي', 'icon': Icons.credit_card_outlined, 'color': const Color(0xFFAB47BC), 'route': Routes.MY_PLANS},
     {'title': 'MyOffer', 'icon': Icons.credit_card_outlined, 'color': const Color(0xFFAB47BC), 'route': Routes.MyOffer},
+    {'title': 'MyOrders', 'icon': Icons.credit_card_outlined, 'color': const Color(0xFFAB47BC), 'route': Routes.COMPANY_ORDERS},
 
   ];
 
@@ -49,6 +50,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               icon: const Icon(Icons.logout, color: Colors.white),
               tooltip: 'تسجيل الخروج',
               onPressed: () => controller.authController.logout(),
+            ),
+            IconButton(
+              icon: const Icon(Icons.notifications, color: Colors.white),
+              tooltip: 'الاشعارات',
+              onPressed: () => Get.toNamed(Routes.Notifaction),
             ),
           ],
           iconTheme: const IconThemeData(color: Colors.white),
@@ -99,7 +105,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       padding: const EdgeInsets.all(20.0),
       sliver: SliverGrid(
         gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-          maxCrossAxisExtent: 200, // تصغير حجم البطاقة قليلاً
+          maxCrossAxisExtent: 200,
           childAspectRatio: 1,
           crossAxisSpacing: 18,
           mainAxisSpacing: 18,
